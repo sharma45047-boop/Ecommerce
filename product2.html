@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Products - EasyShope</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f4f4;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #111;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 33px 50px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar h1 {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    /* Match Home brand logo+text */
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { height:50px; width:50px; border-radius:130%; object-fit:cover; border:none; }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      margin-left: 25px;
+      font-size: 16px;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ff6ec4;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(to right, #ff8008, #e82a82);
+      color: white;
+      padding: 80px 20px;
+      text-align: center;
+      animation: fadeUp 1s ease-in-out;
+    }
+
+    .header h2 {
+      font-size: 36px;
+    }
+
+    /* Products Section */
+    .product-section {
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 0 20px;
+      animation: fadeUp 1.2s ease-in-out;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeUp 1s ease-in-out;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-card img {
+      max-width: 100%;
+      border-radius: 10px;
+    }
+
+    .product-card h4 {
+      margin: 15px 0 5px;
+    }
+
+    .product-card p {
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .product-card button {
+      background-color: #e82a82;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .product-card button:hover {
+      background-color: #c91e6a;
+    }
+
+    /* Footer */
+    .footer {
+      background-color: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px 10px;
+      margin-top: 50px;
+      animation: fadeUp 1.2s ease-in-out;
+    }
+
+    .footer a {
+      color: #ff6ec4;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-content {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    /* Animation */
+    @keyframes fadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="order.css" />
+  <style>
+    /* Override global styles from order.css to keep original page layout */
+    body { display:block !important; min-height:auto !important; justify-content:unset !important; align-items:unset !important; background:#f4f4f4 !important; }
+    /* Dark mode overrides */
+    body.darkmode { background-color:#0f172a !important; color:#e5e7eb; }
+    body.darkmode .navbar { background-color:#0b1220 !important; }
+    body.darkmode .nav-links a { color:#e5e7eb; }
+    body.darkmode .nav-links a:hover { color:#ff9ad8; }
+    body.darkmode .product-card { background:#111827; color:#e5e7eb; box-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    body.darkmode .product-card p { color:#9ca3af; }
+    body.darkmode #cartModal > div { background:#0b1220; color:#e5e7eb; }
+    body.darkmode #aiHelpPanel { background:#0b1220; color:#e5e7eb; border-color:#1f2937; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="brand">
+      <img src="logo.png" alt="ShopEase Logo" onerror="this.src='https://via.placeholder.com/32x32/ff6ec4/ffffff?text=S'">
+      <h1>EasyShope</h1>
+    </div>
+    <div class="nav-links">
+      <a href="index1.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="history.html">History</a>
+      <a href="#" id="cartLink" title="View Cart" style="margin-left:16px;font-size:16px;display:inline-flex;align-items:center;gap:6px;">
+        <img src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/cart-fill.svg" alt="Cart" style="height:20px;width:20px;filter:invert(1);display:inline-block;"/>
+        <span>Cart (<span id="cartCount">0</span>)</span>
+      </a>
+
+      <a href="#" id="themeToggle" title="Toggle Dark/Light Mode" style="margin-left:22px;font-size:20px;">🌙</a>
+    </div>
+  </div>
+  <div class="header fade-in">
+    <h2>Our Products</h2>
+  </div>
+  <div class="product-section">
+    <h2>All Our Products</h2>
+    <div class="products-grid">
+      <div class="product-card"><img src="https://image.made-in-china.com/2f0j00DNVcylpIrKkL/2024-New-Smart-Phone-3GB-64GB-6-5-Inch-Original-Smart-Mobile-Phones-Android9-Cell-Phone-cellular-Low-Price-Mobile-Phone.webp" alt="Product 1" /><h4> Smartphone</h4><p>₹30,000</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cdn.mos.cms.futurecdn.net/FUi2wwNdyFSwShZZ7LaqWf.jpg" alt="Product 2" /><h4> Laptop</h4><p>₹70,000</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/715DCRbQfyL.jpg" alt="Product 3" /><h4> Headphones</h4><p>₹4,999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJOB048s0OfykCkyTXKobbKIlJdcEstdGO1Q&s" alt="Product 4" /><h4> Smartwatch</h4><p>₹1,260</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cdn.cinemacenter.in/image/cache/catalog/images/0021038_sony-zv-1-digital-camera_500-500x500.jpeg.webp" alt="Product 5" /><h4> Camera</h4><p>₹58,060</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.boat-lifestyle.com/cdn/shop/files/Stone_SpinXPro_1.png?v=1709717404" alt="Product 6" /><h4> Speaker</h4><p>₹29,699</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cdn.britannica.com/89/136089-050-BFA56CE2/iPad-2010.jpg" alt="Product 7" /><h4> Tablet</h4><p>₹25,999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://assets.aboutamazon.com/dims4/default/e41d188/2147483647/strip/true/crop/1599x900+1+0/resize/1240x698!/quality/90/?url=https%3A%2F%2Famazon-blogs-brightspot.s3.amazonaws.com%2F87%2Ffb%2F7c6b10b84236a62e7f9e5dbd92ed%2Ftech-gadgets.jpg" alt="Product 8" /><h4> Gadget</h4><p>₹49,999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://jucycorporategifts.com/cdn/shop/files/Sr187.png?v=1705559347" alt="Product 9" /><h4> Tech Accessory</h4><p>₹22,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://alloinnoware.com/cdn/shop/files/download_57095dfc-67f6-4907-9b55-ba78e74e5060_1024x1024.jpg?v=1734788041" alt="Product 14" /><h4> Lunch Bag</h4><p>₹499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://image.made-in-china.com/202f0j00zlbuZUsCbocG/Massive-Waterproof-Laptop-Bags-Backpack-Men-Leisure-Smart-College-Students-School-Bag.webp" alt="Product 15" /><h4> School Bag</h4><p>₹699</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://img-prd-pim.poorvika.com/product/Milton-expando-tiffin-combo-lunch-box-multi-color-4-pcs-set-Blue.png" alt="Product 16" /><h4> Lunch Box</h4><p>₹370</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwWjJXCGlpOdSaEhYJegAbcH1dnDonUD16EQ&s" alt="Product 17" /><h4> Iron Tawa</h4><p>₹631</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.crompton.co.in/cdn/shop/files/Untitled-1_44a70d74-e316-4fd1-b35b-8f35d2389ca0.png?v=1694773955&width=416" alt="Product 18" /><h4> LED Bulb</h4><p>₹99</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://img.beatxp.com/prod/product/658/800x800.webp" alt="Product 19" /><h4> Hand Grip</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://images-cdn.ubuy.co.in/672a8b15ec45481fa74befca-niorasen-grip-socks-football-socks-for.jpg" alt="Product 20" /><h4> Sports Socks</h4><p>₹424</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfaDzWVaohzO7AMnPe4ax1rvJJkWPutntWhA&s" alt="Product 21" /><h4> Jacket</h4><p>₹1,699</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://5.imimg.com/data5/ECOM/Default/2024/1/373996040/OL/PZ/GR/154026870/10-wt-410-wugatti-brown-original-imagrr6uzuwxr686-500x500.jpg" alt="Product 22" /><h4> Stylish Shoes</h4><p>₹1,599</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://hummel.net.in/cdn/shop/files/Artboard_1_copy_31_c932b202-3d53-44d2-b8de-e3740c5c5b3e.jpg?v=1755780226" alt="Product 23" /><h4> Sports Shoes</h4><p>₹2,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://s.alicdn.com/@sc04/kf/H6a29f249a5d84c68a2bde29cbbe49cafu/Custom-Streetwear-Adjustable-Wide-Leg-Baggy-Track-Pants-Unisex-Retro-Blank-Mens-Athletic-Nylon-Track-Pants.jpg_300x300.jpg" alt="Product 24" /><h4> Track Pant</h4><p>₹1,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://image.hm.com/assets/hm/a4/c1/a4c140ffcfb067c62c9e10966ecf6b254262f557.jpg?imwidth=786" alt="Product 25" /><h4>Jeans</h4><p>₹799</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.mystore.in/s/62ea2c599d1398fa16dbae0a/654b93ca40d3910ca0d2fc2b/41odxlm7vdl-640x640.jpg" alt="Product 26" /><h4> Stylish Sunglasses</h4><p>₹249</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/41s+0PjCe7L._AC_UF1000,1000_QL80_.jpg" alt="Product 27" /><h4>  LED TV</h4><p>₹45,999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://premiumlevella.com/wp-content/uploads/2022/10/PFR5901G_01-550x550.jpg" alt="Product 28" /><h4> Freezer</h4><p>₹25,990</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://rukminim2.flixcart.com/image/480/640/l4n2oi80/wall-clock/0/k/m/sk-multistoreworld-analog-31-cm-x-31-cm-wall-clock-taitanic-best-original-imagfht2bcxxjnyw.jpeg?q=90" alt="Product 29" /><h4> Clock</h4><p>₹990</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://shadidecor.com/wp-content/uploads/2024/08/Acrylic-Chandelier-1.png" alt="Product 30" /><h4> Chandelier</h4><p>₹1,750</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://dictionary.cambridge.org/images/thumb/televi_noun_002_37599.jpg?version=6.0.59" alt="Product 31" /><h4> Television</h4><p>₹4,290</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://us.v-cdn.net/6036147/uploads/67SAKXLFNL4I/l-10-8-1-1200x675.jpg" alt="Product 32" /><h4> Mouse</h4><p>₹790</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.brother.com.mm/-/media/ap2/products/printer/hl-t4000dw/hl-t4000dw-r.jpg?rev=c085c85b50194207b34e2a64bd62a657" alt="Product 33" /><h4> Printer</h4><p>₹1,480</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIUJDHAOtGaazos3SN8TXy_lAHmHfX93m-3Q&s" alt="Product 34" /><h4> Ceiling Fan</h4><p>₹1,750</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://ankurelectricals.com/cdn/shop/files/STEAMIRONVECTOR1400WATTHAVELLS_1024x1024.png?v=1730701491" alt="Product 35" /><h4> Iron</h4><p>₹3,114</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/51Lwr0PbKrL._AC_UF1000,1000_QL80_.jpg" /><h4> Drone</h4><p>₹7,110</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://mediaserver.goepson.com/ImConvServlet/imconv/704a8e47673be8bb64f8278505d047acd0a1a4f2/1200Wx1200H?use=banner&hybrisId=B2C&assetDescr=EB-2165W_02" alt="Product 37" /><h4> Projecter</h4><p>₹2,915</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://imagesm.plexussquare.in/SOUNDGLITZ/Images/15-08-2025/1755252757370.jpg" alt="Product 38" /><h4> Guitar</h4><p>₹12,050</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://jamesandco.in/wp-content/uploads/2024/09/panasonic-sr-wa22h-pf-automatic-electric-rice-cooker-warmer-125-kg-black_Copy_19362442-d363-4003-994b-7f247f51d029.jpg" alt="Product 39" /><h4> Rice Cooker</h4><p>₹1,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpoeDQiA29L3VmMrociDq0jJtzyna6L8ANDw&s" alt="Product 40" /><h4> Dishwasher</h4><p>₹4,550</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cdn.hswstatic.com/gif/power-drill-1.jpg" alt="Product 41" /><h4> Drill</h4><p>₹2,455</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://onemg.gumlet.io/l_watermark_346,w_480,h_480/a_ignore,w_480,h_480,c_fit,q_auto,f_auto/f42a4351011d41118a7d69ea31bfaa1d.jpg" alt="Product 42" /><h4> Hair Dryer</h4><p>₹1,560</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxp7pxnVJQFOCg4wXeXo194qyl0Dsl-0jD5A&s" alt="Product 43" /><h4> Blender</h4><p>₹1,850</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/71oQoE91sSL.jpg" alt="Product 44" /><h4> Microwave</h4><p>₹8,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/61wk1z9PrZL.jpg" alt="Product 45" /><h4> USB Drive</h4><p>₹1,250</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://thumbs.dreamstime.com/b/realistic-white-webcam-20331058.jpg" alt="Product 46" /><h4> Webcam</h4><p>₹22,999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cmiestore.com/media/catalog/product/cache/58ee673d4a097a12ed9203ef9b035688/1/_/1_copy__2_5.png" alt="Product 47" /><h4> Air Conditioner</h4><p>₹15,750</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/51REtKjsRWL._UF1000,1000_QL80_.jpg" alt="Product 48" /><h4> Backup Charger</h4><p>₹499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/81Rzzq1UaoL._AC_UF1000,1000_QL80_.jpg" alt="Product 49" /><h4> Banknote Counter</h4><p>₹21,740</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTygW7MC_JtpUZf78jS_RdJAbk3hT9dTBcUuQ&s" alt="Product 50" /><h4> Calculator</h4><p>₹215</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.electrolux.com.my/contentassets/7d18b48f0eac424eb3e74393cd4efc83/dryer-image-mo.jpg?width=464" alt="Product 51" /><h4> Clothes Dryer</h4><p>₹16,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://images-cdn.ubuy.co.in/653fc5a70fdd3b03d3619ee4-mainstays-black-5-cup-drip-coffee-maker.jpg" alt="Product 52" /><h4> Coffee Maker</h4><p>₹3,299</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cdn.moglix.com/p/P4C5MWznuWbsx-large.jpg" alt="Product 53" /><h4> Copier</h4><p>₹42,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://d57avc95tvxyg.cloudfront.net/images/detailed/11396/earphone_for_apple_iphone_16_pro_max_by_maxbhicom.jpg?t=1727414986" alt="Product 54" /><h4> Earphone</h4><p>₹499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.simplygaming.in/cdn/shop/files/HyperX_Clutch_Gladiate_-_Wired_Gaming_Controller_-_Xbox_PC_Front.jpg?v=1734081143" alt="Product 55" /><h4> Game Controller</h4><p>₹799</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://fujihoroindia.com/cdn/shop/files/WhatsAppImage2023-05-18at2.18.39PM.jpg?v=1684399871" alt="Product 56" /><h4>Kettle</h4><p>₹1,299</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.arborsci.com/cdn/shop/files/Lezyne_bike_pump_2_1500x1000_e90d6b51-960b-45c4-ad7b-72cf90a669e3_1946x.png?v=1726867350" alt="Product 57" /><h4> Air Pump</h4><p>₹1,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTp9_7m2WZkGJUrUR7JwpDejkV0KSiDsRewEg&s" alt="Product 58" /><h4> WiFi Modern</h4><p>₹24,990</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://play-lh.googleusercontent.com/MKLs8-Z9NdSs3ejAhBL47O6L5I_z9j5YFu9bqW9h1Wi5c-tyvfO59G-ACWu0R_3ZpkUt" alt="Product 59" /><h4> Remote Control</h4><p>₹399</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://d2raye211e9z2r.cloudfront.net/catalog/product/cache/75aea685e6c397532e2c00bbaa475b19/a/p/apex-marvel-black-panther-helmet-black-gold-_2_.jpg" alt="Product 60" /><h4> Helmet</h4><p>₹1,499</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://images-cdn.ubuy.co.in/634727c6ac01e916fd700437-ss-economy-complete-cricket-kit-mens.jpg" alt="Product 61" /><h4> cricket kit</h4><p>₹12,99</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.theclownfish.com/cdn/shop/files/cyop7qygoevnx76hz8pr.jpg?v=1736048048" alt="Product 62" /><h4> Trolly Bag</h4><p>₹7,999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/41wk32+cWLL._AC_UY1100_.jpg" alt="Product 63" /><h4> Umrella</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://silverpalace.in/uploads/products/613c52525a6bb_1.jpg" alt="Product 64" /><h4> Silver Ring</h4><p>₹99</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://modernseries.in/cdn/shop/files/IMG_COM_20230603_1819_10_76815_1.jpg?v=1738845931" alt="Product 65" /><h4> Golden Chain</h4><p>₹199</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.jewelove.in/cdn/shop/files/jewelove-men-of-platinum-rose-gold-hi-polish-matte-finish-bracelet-for-men-jl-ptb-1206-41874758238449_2048x2048.png?v=1726368817" alt="Product 66" /><h4> Bracelet</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.titan.co.in/dw/image/v2/BKDD_PRD/on/demandware.static/-/Sites-titan-master-catalog/default/dw4e2110fb/images/Titan/Catalog/1824BM01_1.jpg?sw=600&sh=600" alt="Product 67" /><h4> Watch</h4><p>₹999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.ikea.com/in/en/images/products/storsint-glass-clear-glass__0640889_pe700133_s5.jpg" alt="Product 68" /><h4> Cocktail Glass</h4><p>₹349</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://hatstore.imgix.net/305652_1.jpg?auto=compress%2Cformat&w=501&h=401&fit=crop&q=80" alt="Product 69" /><h4> Cap</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSw4G9fD6TiPEEQMA6yiZD-6KwG6J5o8zzxgQ&s" alt="Product 70" /><h4> sliper</h4><p>₹249</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://p.globalsources.com/IMAGES/PDT/B1184796170/sandal.png?ver=5152832940" alt="Product 71" /><h4> Crocks</h4><p>₹299</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cellbell.in/cdn/shop/files/3-45_3.png?v=1715323882" alt="Product 72" /><h4>Back Chair</h4><p>₹1,449</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://rukminim2.flixcart.com/image/480/480/k31wosw0/handkerchief/f/n/z/cotton-hanki-5-border-ssb46999875-pva-original-imafm9jwkgzs7kwd.jpeg?q=90" alt="Product 73" /><h4> Cotton Hanki</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://ikiru.in/cdn/shop/files/buy-dining-table-alfresco-wooden-outdoor-dining-table-or-teapoy-for-home-and-living-room-by-orange-tree-on-ikiru-online-store-1.jpg?v=1739208796" alt="Product 74" /><h4> Dining Table</h4><p>₹749</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRL_jzl732CAtfGQel3uQl8vppP7W0PJEF8kA&s" alt="Product 75" /><h4> Pooja Diya</h4><p>₹219</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://rukminim2.flixcart.com/image/480/640/xif0q/tailor-chalk/q/o/u/set-of-12-soft-tailoring-marker-pencils-self-peel-and-dust-free-original-imagrxqzrrgpebxy.jpeg?q=90" alt="Product 76" /><h4> Marker Pencil</h4><p>₹129</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://yourstationeryhouse.com/pub/media/catalog/product/cache/da0cda2dfdffe074d4519b521af73fcd/g/p/gpca1863.jpg" alt="Product 77" /><h4> Mental Stapler</h4><p>₹199</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.hspmart.com/cdn/shop/files/700x700_7dce9457-992e-4518-84bf-2773dc75d7ac.jpg?v=1689687765" alt="Product 78" /><h4>Stapler Pin</h4><p>₹99</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://rukminim2.flixcart.com/image/480/640/xif0q/pen/7/u/z/-original-imahfs7pdggfvwpj.jpeg?q=90" alt="Product 79" /><h4> Ball Pen</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://brustro.in/cdn/shop/files/BRMPE07.5.jpg?v=1757316922" alt="Product 80" /><h4> Mechanical Pencil</h4><p>₹183</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/61oUmsL+mzL._AC_UF1000,1000_QL80_.jpg" alt="Product 81" /><h4> Notebooks</h4><p>₹540</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://raajkart.com/media/catalog/product/cache/378cf9a83101843e5b8b1271b991c285/f/a/faber_castell_triangular_grip_colour_pencil_sets_48_shades_.jpg" alt="Product 82" /><h4> Colour Pencil</h4><p>₹49</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/31bg1jQdV6L._SR290,290_.jpg" alt="Product 83" /><h4> Cord Cable</h4><p>₹135</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://flarecdn.koreqt.hr/koreqt/images/1a02f39a7a1561d3d9d7453367128e22/Koreqt%20PHILIPS%20Trimer%20za%20tijelo%20Series%205000%20BG5021%201%2C%20crni%208720689020589_1.jpeg" alt="Product 84" /><h4> Trimer</h4><p>₹599</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRR8q9PdXJUo5vPTwPiIsc8RgN7rnotg3J2Yg&s" alt="Product 85" /><h4> Nail Cutters</h4><p>₹49</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://5.imimg.com/data5/SELLER/Default/2022/9/BD/AX/VG/19002682/stainless-steel-dolchi.png" alt="Product 86" /><h4> Steel Dolchi </h4><p>₹219</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://5.imimg.com/data5/WS/FU/KK/SELLER-87496/antique-venetian-mirror-500x500.jpg" alt="Product 87" /><h4> Distressed Mirror</h4><p>₹300</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://i0.wp.com/wisycart.com/wp-content/uploads/2022/09/Scale-15cm-sqr-img.png" alt="Product 88" /><h4> plastic Scale</h4><p>₹5</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://apisap.fabindia.com/medias/20230152-01.jpg?context=bWFzdGVyfGltYWdlc3wyMDAwMjh8aW1hZ2UvanBlZ3xhRGM0TDJnNVlpOHhNREl4TXprNE5qSTBOVEF5TURZdk1qQXlNekF4TlRKZk1ERXVhbkJufGNkOTg3Y2UzYTRkZGU5ZmJhYWUwZjI5MTBkZjMyODVlMjMwNTBiMWI4OGFhNGZkMTI3YzAwYmM3N2VhMGE1OGU&aio=w-768" alt="Product 89" /><h4> Wood Wall Hook</h4><p>₹165</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMhd_HRtuFbGqFoWKGg6tqe0mzRrpGrS6jAg&s" alt="Product 90" /><h4>Lock & Key</h4><p>₹99</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.brassgiftonline.com/s/5fa28c32f990d2c26c566c66/680363dca0c8fd00245cbc68/f666-b_2-240x240.jpg" alt="Product 91" /><h4> Nandi Ganti</h4><p>₹149</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://docoss.in/cdn/shop/files/1_b2684069-0e31-44e8-852a-12e28e8ac47b.jpg?v=1688453818" alt="Product 92" /><h4> Key Chain</h4><p>₹174</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.plantex.in/cdn/shop/files/31icGqyhujL.jpg?v=1760094732&width=320" alt="Product 93" /><h4> Cock Tap</h4><p>₹249</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://5.imimg.com/data5/SELLER/Default/2021/5/GA/KY/KU/108749810/tap-roll-500x500.jpg" alt="Product 94" /><h4> Tap Roll</h4><p>₹129</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/719j2lzLn2L.jpg" alt="Product 95" /><h4> Batminton Racket </h4><p>₹315</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://sethistores.com/wp-content/uploads/white-Photoroom-17.png" alt="Product 96" /><h4> Milton Thermosteel</h4><p>₹999</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/81cozKRPYHL.jpg_BO30,255,255,255_UF900,850_SR1910,1000,0,C_QL100_.jpg" alt="Product 97" /><h4> Plastic Kangi</h4><p>₹15</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://india.goldgenie.com/wp-content/uploads/2025/01/Gold-Prime-iPhone-16-Pro-Pro-Max-Protection-Cases-430x430.webp" alt="Product 98" /><h4> Phone Cover</h4><p>₹249</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://media-ik.croma.com/prod/https://media.tatacroma.com/Croma%20Assets/Communication/Headphones%20and%20Earphones/Images/246054_0_k651ex.png" alt="Product 99" /><h4> Airbuds</h4><p>₹349</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://ii1.pepperfry.com/media/catalog/product/c/r/1100x1210/crystal-polycarbonate-plastic-chairs-in-dream-grey-colour-by-nilkamal-crystal-polycarbonate-plastic--8vd8nw.jpg" alt="Product 100" /><h4> Crystal Plastic Chair </h4><p>₹724</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://m.media-amazon.com/images/I/31XVnIR4nLL._AC_UF1000,1000_QL80_.jpg" alt="Product 101" /><h4> Tooth Pin</h4><p>₹79</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/Catalogue/ss-high-tensile-nut-bolt20231007071712.jpeg" alt="Product 102" /><h4> Nut Bolt</h4><p>₹15</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://swissbeauty.in/cdn/shop/products/DSC04272.jpg?v=1748633452" alt="Product 103" /><h4> makeup Kit</h4><p>₹599</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://www.bbassets.com/media/uploads/p/l/40246019_1-ritu-gas-lighter-regular-assorted-colour-easy-to-use.jpg" alt="Product 104" /><h4> Gas Lighter</h4><p>₹129</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/products/pictures/item/free/original/JiYrBYFjz-WHITE-PORCELAIN-MUG-CUP.jpeg" alt="Product 105" /><h4> Mug Cup</h4><p>₹219</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tablet" alt="Product 106" /><h4>Product 106: Tablet</h4><p>$115.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?gadget" alt="Product 107" /><h4>Product 107: Gadget</h4><p>$116.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tech" alt="Product 108" /><h4>Product 108: Tech Accessory</h4><p>$117.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?smartphone" alt="Product 109" /><h4>Product 109: Smartphone</h4><p>$118.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?laptop" alt="Product 110" /><h4>Product 110: Laptop</h4><p>$119.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?headphone" alt="Product 111" /><h4>Product 111: Headphones</h4><p>$120.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?watch" alt="Product 112" /><h4>Product 112: Smartwatch</h4><p>$121.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?camera" alt="Product 113" /><h4>Product 113: Camera</h4><p>$122.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?speaker" alt="Product 114" /><h4>Product 114: Speaker</h4><p>$123.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tablet" alt="Product 115" /><h4>Product 115: Tablet</h4><p>$124.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?gadget" alt="Product 116" /><h4>Product 116: Gadget</h4><p>$125.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tech" alt="Product 117" /><h4>Product 117: Tech Accessory</h4><p>$126.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?smartphone" alt="Product 118" /><h4>Product 118: Smartphone</h4><p>$127.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?laptop" alt="Product 119" /><h4>Product 119: Laptop</h4><p>$128.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?headphone" alt="Product 120" /><h4>Product 120: Headphones</h4><p>$129.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?watch" alt="Product 121" /><h4>Product 121: Smartwatch</h4><p>$130.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?camera" alt="Product 122" /><h4>Product 122: Camera</h4><p>$131.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?speaker" alt="Product 123" /><h4>Product 123: Speaker</h4><p>$132.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tablet" alt="Product 124" /><h4>Product 124: Tablet</h4><p>$133.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?gadget" alt="Product 125" /><h4>Product 125: Gadget</h4><p>$134.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tech" alt="Product 126" /><h4>Product 126: Tech Accessory</h4><p>$135.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?smartphone" alt="Product 127" /><h4>Product 127: Smartphone</h4><p>$136.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?laptop" alt="Product 128" /><h4>Product 128: Laptop</h4><p>$137.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?headphone" alt="Product 129" /><h4>Product 129: Headphones</h4><p>$138.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?watch" alt="Product 130" /><h4>Product 130: Smartwatch</h4><p>$139.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?camera" alt="Product 131" /><h4>Product 131: Camera</h4><p>$140.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?speaker" alt="Product 132" /><h4>Product 132: Speaker</h4><p>$141.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tablet" alt="Product 133" /><h4>Product 133: Tablet</h4><p>$142.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?gadget" alt="Product 134" /><h4>Product 134: Gadget</h4><p>$143.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tech" alt="Product 135" /><h4>Product 135: Tech Accessory</h4><p>$144.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?smartphone" alt="Product 136" /><h4>Product 136: Smartphone</h4><p>$145.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?laptop" alt="Product 137" /><h4>Product 137: Laptop</h4><p>$146.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?headphone" alt="Product 138" /><h4>Product 138: Headphones</h4><p>$147.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?watch" alt="Product 139" /><h4>Product 139: Smartwatch</h4><p>$148.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?camera" alt="Product 140" /><h4>Product 140: Camera</h4><p>$149.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?speaker" alt="Product 141" /><h4>Product 141: Speaker</h4><p>$150.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tablet" alt="Product 142" /><h4>Product 142: Tablet</h4><p>$151.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?gadget" alt="Product 143" /><h4>Product 143: Gadget</h4><p>$152.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?tech" alt="Product 144" /><h4>Product 144: Tech Accessory</h4><p>$153.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?smartphone" alt="Product 145" /><h4>Product 145: Smartphone</h4><p>$154.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?laptop" alt="Product 146" /><h4>Product 146: Laptop</h4><p>$155.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?headphone" alt="Product 147" /><h4>Product 147: Headphones</h4><p>$156.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?watch" alt="Product 148" /><h4>Product 148: Smartwatch</h4><p>$157.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?camera" alt="Product 149" /><h4>Product 149: Camera</h4><p>$158.00</p><button>Add to Cart</button></div>
+      <div class="product-card"><img src="https://source.unsplash.com/250x180/?smartphone" alt="Product 150" /><h4>Product 150: Smartphone</h4><p>$159.00</p><button>Add to Cart</button></div>
+    </div>
+  </div>
+  <!-- Newsletter Signup -->
+  <section id="newsletter" style="padding-top:18px;">
+    <h3 style="color:#e82a82;text-align:center;">Get the Latest Deals</h3>
+    <form style="display:flex;justify-content:center;gap:12px;max-width:420px;margin:15px auto;">
+      <input type="email" placeholder="Enter your email" required style="padding:10px 16px;border-radius:6px;border:1px solid #ccc;flex:1;font-size:16px;" />
+      <button type="submit" style="background:#e82a82;color:#fff;padding:10px 26px;border:none;border-radius:6px;font-weight:bold;font-size:16px;cursor:pointer;">Subscribe</button>
+    </form>
+  </section>
+  <footer class="footer">
+    <div class="footer-content">
+      <p style="font-weight:bold;">&copy; 2025 ShopEase. All rights reserved.</p>
+      <div class="footer-links" style="margin-top:10px;">
+        <a href="#">Privacy Policy</a> |
+        <a href="#">Terms of Service</a> |
+        <a href="contact.html">Contact Us</a>
+      </div>
+      <div class="footer-social" style="margin-top:18px;">
+        <a href="#" style="display:inline-block;margin:0 7px;font-size:22px;vertical-align:middle;color:#fff;"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/facebook.svg" alt="Facebook" style="height:22px;width:22px;background:#395693;border-radius:50%;padding:3px;"></a>
+        <a href="#" style="display:inline-block;margin:0 7px;font-size:22px;vertical-align:middle;color:#fff;"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/twitter.svg" alt="Twitter" style="height:22px;width:22px;background:#1da1f2;border-radius:50%;padding:3px;"></a>
+        <a href="#" style="display:inline-block;margin:0 7px;font-size:22px;vertical-align:middle;color:#fff;"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg" alt="Instagram" style="height:22px;width:22px;background:#d6249f;border-radius:50%;padding:3px;"></a>
+      </div>
+    </div>
+  </footer>
+  <button id="backToTop" style="display:none;position:fixed;bottom:30px;right:30px;z-index:3000;background:#e82a82;color:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:24px;box-shadow:0 2px 10px #0002;cursor:pointer;">↑</button>
+  <!-- Cart Modal -->
+  <div id="cartModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.51);align-items:center;justify-content:center;z-index:4000;">
+    <div style="background:#fff;padding:24px 22px 18px;border-radius:10px;max-width:520px;width:95vw;box-shadow:0 4px 28px #0002;position:relative;">
+      <button id="closeCart" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:22px;font-weight:bold;cursor:pointer;color:#e82a82;">&times;</button>
+      <h3 style="color:#e82a82;margin-bottom:12px;">Your Cart</h3>
+      <div id="cartItems" style="max-height:300px;overflow:auto;margin-bottom:10px;"></div>
+      <div id="cartTotal" style="font-weight:bold;margin:8px 0 14px;"></div>
+      <button id="placeOrderBtn" class="order"><span class="default">Complete Order</span><span class="success">Order Placed
+        <svg viewbox="0 0 12 10">
+          <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+        </svg></span>
+      <div class="box"></div>
+      <div class="truck">
+        <div class="back"></div>
+        <div class="front">
+          <div class="window"></div>
+        </div>
+        <div class="light top"></div>
+        <div class="light bottom"></div>
+      </div>
+      <div class="lines"></div>
+      </button>
+      <p id="cartOrderMsg" style="display:none;margin-top:10px;color:green;font-weight:bold;">Order placed successfully!</p>
+    </div>
+  </div>
+  <button id="aiHelpBtn" style="position:fixed;bottom:90px;right:30px;z-index:3500;background:#111;color:#fff;border:none;border-radius:50%;width:52px;height:52px;font-size:22px;box-shadow:0 2px 12px #0003;cursor:pointer;display:flex;align-items:center;justify-content:center;">🤖</button>
+  <div id="aiHelpPanel" style="display:none;position:fixed;bottom:150px;right:30px;z-index:3500;background:#fff;width:320px;max-width:92vw;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,0.18);overflow:hidden;border:1px solid #eee;">
+    <div style="background:linear-gradient(90deg,#e82a82,#ff8008);color:#fff;padding:10px 12px;font-weight:bold;display:flex;align-items:center;justify-content:space-between;">
+      <span>AI Help</span>
+      <button id="aiClose" style="background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div id="aiMessages" style="padding:10px;max-height:260px;overflow:auto;background:#fafafa;"></div>
+    <div style="padding:8px 10px;border-top:1px solid #eee;display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="aiQuick" data-q="Search laptop" style="background:#f0f0f0;border:none;border-radius:14px;padding:6px 10px;font-size:12px;cursor:pointer;">Search laptop</button>
+      <button class="aiQuick" data-q="Return policy" style="background:#f0f0f0;border:none;border-radius:14px;padding:6px 10px;font-size:12px;cursor:pointer;">Return policy</button>
+      <button class="aiQuick" data-q="Delivery time" style="background:#f0f0f0;border:none;border-radius:14px;padding:6px 10px;font-size:12px;cursor:pointer;">Delivery time</button>
+    </div>
+    <div style="display:flex;gap:6px;padding:10px;border-top:1px solid #eee;">
+      <input id="aiInput" type="text" placeholder="Ask about products..." style="flex:1;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;"/>
+      <button id="aiSend" style="background:#e82a82;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;">Send</button>
+    </div>
+  </div>
+  <script>
+    // Back to Top behavior
+    window.addEventListener('scroll', function(){
+      const btn = document.getElementById('backToTop');
+      if(window.scrollY > 200){ btn.style.display = 'block'; } else { btn.style.display = 'none'; }
+    });
+    document.getElementById('backToTop').onclick = function(){ window.scrollTo({top:0,behavior:'smooth'}); };
+
+    // --- CART LOGIC (mirrors Home) ---
+    let cart = [];
+    const cartLink = document.getElementById('cartLink');
+    const cartModal = document.getElementById('cartModal');
+    const cartCount = document.getElementById('cartCount');
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartTotalDiv = document.getElementById('cartTotal');
+    function getCurrentUser(){ try{ return localStorage.getItem('last_login_user') || ''; }catch(e){ return ''; } }
+    function isLoggedIn(){ return !!getCurrentUser(); }
+
+    document.querySelectorAll('.product-card button').forEach(btn=>{
+      btn.onclick = function(){
+        if(!isLoggedIn()){
+          alert('Please login or register to add items to cart.');
+          window.location.href = 'index.html';
+          return;
+        }
+        const card = btn.parentElement;
+        const title = card.querySelector('h4').innerText;
+        const img = card.querySelector('img').getAttribute('src');
+        const price = parseFloat(card.querySelector('p').innerText.replace('$','').replace('₹',''));
+        const found = cart.find(p=>p.title===title);
+        if(found){ found.qty++; } else { cart.push({title,img,price,qty:1}); }
+        updateCartDisplay();
+      };
+    });
+    function updateCartDisplay(){
+      cartCount.innerText = cart.reduce((t,p)=>t+p.qty,0);
+      cartItemsDiv.innerHTML = cart.length===0 ? '<p style="color:#888;text-align:center;">Cart is empty!</p>' : '';
+      cart.forEach(item=>{
+        cartItemsDiv.innerHTML += `<div style='display:flex;margin-bottom:10px;align-items:center;'>
+      <img src='${item.img}' style='width:40px;height:34px;object-fit:cover;margin-right:9px;border-radius:6px;border:1px solid #eee;'>
+      <span style='flex:1;font-size:15px;'>${item.title}</span> 
+      <span style='margin:0 7px;'>x${item.qty}</span>
+      <span>$${(item.price*item.qty).toFixed(2)}</span>
+      <button onclick='removeCartItem("${item.title}")' style='margin-left:8px;background:none;color:#e82a82;font-weight:bold;cursor:pointer;border:none;'>✕</button>
+    </div>`;
+      });
+      cartTotalDiv.innerHTML = cart.length>0 ? `Total: $${cart.reduce((t,p)=>t+p.qty*p.price,0).toFixed(2)}` : '';
+      const msg = document.getElementById('cartOrderMsg');
+      if(msg) msg.style.display = 'none';
+    }
+    window.removeCartItem = function(title){
+      cart = cart.filter(item=>item.title!==title);
+      updateCartDisplay();
+    }
+    cartLink.onclick = function(e){
+      e.preventDefault();
+      if(!isLoggedIn()){
+        alert('Please login or register to view your cart.');
+        window.location.href = 'index.html';
+        return;
+      }
+      cartModal.style.display='flex';
+      updateCartDisplay();
+    };
+    document.getElementById('closeCart').onclick = ()=>{ cartModal.style.display='none'; };
+    document.getElementById('placeOrderBtn').onclick = ()=>{
+      if(!isLoggedIn()){
+        alert('Please login or register before placing an order.');
+        window.location.href = 'index.html';
+        return;
+      }
+      try{
+        const user = localStorage.getItem('last_login_user') || 'guest';
+        const total = cart.reduce((t,p)=>t+p.qty*p.price,0);
+        const order = {
+          id: 'ORD-'+Date.now(),
+          user,
+          total,
+          status: 'Pending',
+          items: cart.map(i=>({title:i.title, qty:i.qty, price:i.price})),
+          createdAt: new Date().toISOString()
+        };
+        const existing = JSON.parse(localStorage.getItem('orders')||'[]');
+        existing.push(order);
+        localStorage.setItem('orders', JSON.stringify(existing));
+      }catch(err){}
+      cart = [];
+      updateCartDisplay();
+      document.getElementById('cartOrderMsg').style.display = 'block';
+    };
+    const aiBtn = document.getElementById('aiHelpBtn');
+    const aiPanel = document.getElementById('aiHelpPanel');
+    const aiClose = document.getElementById('aiClose');
+    const aiMsgs = document.getElementById('aiMessages');
+    const aiInput = document.getElementById('aiInput');
+    const aiSend = document.getElementById('aiSend');
+    function aiAppend(role,text){
+      const wrap = document.createElement('div');
+      wrap.style.margin = '6px 0';
+      wrap.style.display = 'flex';
+      wrap.style.justifyContent = role==='user' ? 'flex-end' : 'flex-start';
+      const b = document.createElement('div');
+      b.style.maxWidth = '82%';
+      b.style.padding = '8px 10px';
+      b.style.borderRadius = '10px';
+      b.style.fontSize = '14px';
+      b.style.lineHeight = '1.35';
+      b.style.background = role==='user' ? '#e82a82' : '#fff';
+      b.style.color = role==='user' ? '#fff' : '#222';
+      b.style.border = role==='user' ? 'none' : '1px solid #eee';
+      b.textContent = text;
+      wrap.appendChild(b);
+      aiMsgs.appendChild(wrap);
+      aiMsgs.scrollTop = aiMsgs.scrollHeight;
+    }
+    function aiHighlightProducts(q){
+      const term = q.toLowerCase();
+      const cards = Array.from(document.querySelectorAll('.product-card'));
+      const matches = cards.filter(c=>c.querySelector('h4') && c.querySelector('h4').innerText.toLowerCase().includes(term));
+      matches.slice(0,6).forEach((c,i)=>{
+        c.style.outline = '2px solid #e82a82';
+        c.style.transition = 'outline 0.3s';
+        if(i===0) c.scrollIntoView({behavior:'smooth',block:'center'});
+        setTimeout(()=>{ c.style.outline = ''; }, 4000);
+      });
+      return matches.map(c=>c.querySelector('h4').innerText);
+    }
+    function aiReply(text){
+      const t = text.toLowerCase().trim();
+      if(!t){ return; }
+      if(t.includes('search')||t.startsWith('find')||t.startsWith('show')){
+        const m = t.replace(/^find|^show|^search/,'').replace(/about|for|products|product/g,'').trim();
+        const q = m || t.split(' ').slice(-1)[0];
+        const names = aiHighlightProducts(q);
+        if(names.length){ aiAppend('bot', 'Found '+names.length+' match(es):\n- '+names.slice(0,6).join('\n- ')); }
+        else { aiAppend('bot','No matching products found. Try another keyword.'); }
+        return;
+      }
+      if(t.includes('return')){ aiAppend('bot','You can return eligible items within 7 days of delivery in original condition.'); return; }
+      if(t.includes('deliver')||t.includes('shipping')){ aiAppend('bot','Standard delivery usually takes 3-5 business days depending on your location.'); return; }
+      if(t.includes('warranty')){ aiAppend('bot','Warranty depends on the product brand. Electronics typically include 1 year standard warranty.'); return; }
+      if(t.includes('discount')||t.includes('offer')||t.includes('coupon')){ aiAppend('bot','Seasonal offers may apply at checkout. Subscribe to the newsletter for updates.'); return; }
+      if(t.includes('cart')){ aiAppend('bot','Use the Add to Cart button on a product. Open Cart from the top bar to review or place order.'); return; }
+      if(t.includes('order')){ aiAppend('bot','After placing an order, you will see a confirmation message. Keep the page open to track updates.'); return; }
+      if(t.includes('hello')||t.includes('hi')){ aiAppend('bot','Hello! Ask me to "Search laptop" or try "Return policy".'); return; }
+      const names = aiHighlightProducts(t);
+      if(names.length){ aiAppend('bot','Here are some results:\n- '+names.slice(0,6).join('\n- ')); return; }
+      aiAppend('bot','I can help with search, delivery, returns, warranty, and cart tips. Try: "Search headphones".');
+    }
+    function aiSendNow(){ const v = aiInput.value; if(!v.trim()) return; aiAppend('user', v.trim()); aiInput.value=''; aiReply(v); }
+    aiBtn.onclick = ()=>{ aiPanel.style.display = aiPanel.style.display==='none' ? 'block' : 'none'; if(aiPanel.style.display==='block' && !aiMsgs.dataset.welcome){ aiAppend('bot','Hi! I am your shopping assistant. Ask me anything or say "Search laptop".'); aiMsgs.dataset.welcome = '1'; } };
+    aiClose.onclick = ()=>{ aiPanel.style.display = 'none'; };
+    aiSend.onclick = aiSendNow;
+    aiInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ aiSendNow(); }});
+    document.querySelectorAll('.aiQuick').forEach(b=>{ b.addEventListener('click',()=>{ aiInput.value = b.dataset.q; aiSendNow(); }); });
+  </script>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js'></script>
+  <script src="order.js"></script>
+  <script>
+    // Dark mode init from localStorage and toggle via existing #themeToggle
+    (function(){
+      const btn = document.getElementById('themeToggle');
+      let dark = false;
+      try{ dark = (localStorage.getItem('theme')==='dark'); }catch(e){}
+      apply();
+      function apply(){ document.body.classList.toggle('darkmode', dark); if(btn) btn.textContent = dark ? '☀️' : '🌙'; }
+      if(btn){ btn.onclick = function(e){ e.preventDefault(); dark = !dark; try{ localStorage.setItem('theme', dark?'dark':'light'); }catch(e){} apply(); } }
+    })();
+  </script>
+
+</body>
+</html>

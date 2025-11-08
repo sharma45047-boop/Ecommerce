@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders - EasyShope</title>
+  <style>
+    *{box-sizing:border-box;font-family:Arial, sans-serif}
+    body{margin:0;background:#f6f7fb;color:#222}
+    .navbar{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+    .navbar a{color:#fff;text-decoration:none;margin-left:16px}
+    .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+    h1{font-size:22px;margin:0}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+    button{background:#e82a82;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+    button.secondary{background:#666}
+    input[type="search"], select{padding:8px 10px;border:1px solid #ddd;border-radius:8px;min-width:200px;background:#fff}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0001}
+    th,td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+    th{background:#faf6f9;color:#444}
+    .empty{padding:18px;text-align:center;color:#999;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0001}
+    .muted{color:#777;font-size:13px}
+    .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px}
+    .st-Pending{background:#fff1c2}
+    .st-Processing{background:#c7e9ff}
+    .st-Shipped{background:#e5d5ff}
+    .st-Delivered{background:#d3f9d8}
+    .st-Out-for-Delivery{background:#ffe9c9}
+    .st-Cancelled{background:#ffd5d5}
+    .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .right{margin-left:auto}
+    dialog{border:none;border-radius:10px;max-width:520px;width:92vw;padding:0;overflow:hidden;box-shadow:0 14px 40px #0004}
+    .dlg-h{background:#e82a82;color:#fff;padding:10px 14px;font-weight:bold}
+    .dlg-b{padding:14px;background:#fff}
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <strong>EasyShope Orders</strong>
+    </div>
+    <div>
+      <a href="index1.html">Home</a>
+      <a href="product2.html">Products</a>
+      <a href="admin.html">Admin</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="flex" style="margin-bottom:10px">
+      <h1>Manage Orders</h1>
+      <span class="muted" id="ordersMeta"></span>
+    </div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search by id, user, item..." />
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option>Pending</option>
+        <option>Processing</option>
+        <option>Shipped</option>
+        <option>Out for Delivery</option>
+        <option>Delivered</option>
+        <option>Cancelled</option>
+      </select>
+      <div class="right flex">
+        <select id="bulkStatus">
+          <option value="">Bulk set status...</option>
+          <option>Pending</option>
+          <option>Processing</option>
+          <option>Shipped</option>
+          <option>Out for Delivery</option>
+          <option>Delivered</option>
+          <option>Cancelled</option>
+        </select>
+        <button id="applyBulk" class="secondary">Apply</button>
+        <button id="exportCsv">Export CSV</button>
+        <button id="clearAll" class="secondary">Clear All Orders</button>
+      </div>
+    </div>
+
+    <div id="tableWrap"></div>
+  </div>
+
+  <dialog id="orderDlg">
+    <div class="dlg-h">Order Details</div>
+    <div class="dlg-b" id="orderDlgBody"></div>
+  </dialog>
+
+  <script>
+    function readOrders(){
+      return JSON.parse(localStorage.getItem('orders')||'[]');
+    }
+    function saveOrders(list){
+      localStorage.setItem('orders', JSON.stringify(list));
+    }
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+    function fmtCurrency(n){ return '$'+(Number(n)||0).toFixed(2); }
+    function toCSV(rows){ return rows.map(r=>r.map(v=>(''+v).includes(',')||(''+v).includes('"')? '"'+(''+v).replace(/"/g,'""')+'"' : v).join(',')).join('\n'); }
+
+    const tableWrap = document.getElementById('tableWrap');
+    const q = document.getElementById('q');
+    const statusFilter = document.getElementById('statusFilter');
+    const bulkStatus = document.getElementById('bulkStatus');
+
+    function build(){
+      const all = readOrders().reverse();
+      const term = (q.value||'').toLowerCase();
+      const st = statusFilter.value;
+      const orders = all.filter(o=>{
+        let ok = true;
+        if(st) ok = (o.status===st);
+        if(term){
+          const items = Array.isArray(o.items)? o.items.map(i=>i.title).join(' ') : '';
+          ok = ok && ((''+o.id).toLowerCase().includes(term) || (''+o.user).toLowerCase().includes(term) || items.toLowerCase().includes(term));
+        }
+        return ok;
+      });
+
+      document.getElementById('ordersMeta').textContent = orders.length+" of "+all.length+" shown";
+
+      if(!orders.length){ tableWrap.innerHTML = '<div class="empty">No orders found.</div>'; return; }
+
+      const rows = orders.map(o=>{
+        const items = Array.isArray(o.items)? o.items.map(i=>`${escapeHtml(i.title)} (x${i.qty})`).join(', ') : '';
+        return `<tr>
+          <td><input type="checkbox" data-check="${escapeHtml(o.id)}"></td>
+          <td>${escapeHtml(o.id)}</td>
+          <td>${escapeHtml(o.user)}</td>
+          <td>${new Date(o.createdAt).toLocaleString()}</td>
+          <td>${fmtCurrency(o.total)}</td>
+          <td><span class="badge st-${escapeHtml((o.status||'Pending').replace(/\s+/g,'-'))}">${escapeHtml(o.status||'Pending')}</span></td>
+          <td>${escapeHtml(items)}</td>
+          <td class="flex">
+            <button data-view="${escapeHtml(o.id)}">View</button>
+            <select data-status="${escapeHtml(o.id)}">
+              ${['Pending','Processing','Shipped','Out for Delivery','Delivered','Cancelled'].map(s=>`<option ${s===(o.status||'Pending')?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <button class="secondary" data-del="${escapeHtml(o.id)}">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      tableWrap.innerHTML = `<table>
+        <thead><tr>
+          <th><input type="checkbox" id="checkAll"></th>
+          <th>Order ID</th><th>User</th><th>Date</th><th>Total</th><th>Status</th><th>Items</th><th>Actions</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+
+      document.getElementById('checkAll').addEventListener('change', function(){
+        const on = this.checked; document.querySelectorAll('[data-check]').forEach(c=>c.checked=on);
+      });
+    }
+
+    function applyStatus(id, status){
+      const all = readOrders();
+      const idx = all.findIndex(o=>o.id===id);
+      if(idx>-1){ all[idx].status = status; saveOrders(all); build(); }
+    }
+
+    q.addEventListener('input', build);
+    statusFilter.addEventListener('change', build);
+
+    document.getElementById('applyBulk').addEventListener('click', function(){
+      const target = bulkStatus.value; if(!target) return;
+      const ids = Array.from(document.querySelectorAll('[data-check]:checked')).map(c=>c.getAttribute('data-check'));
+      if(!ids.length) return;
+      const all = readOrders();
+      ids.forEach(id=>{ const i = all.findIndex(o=>o.id===id); if(i>-1) all[i].status = target; });
+      saveOrders(all); build();
+    });
+
+    document.getElementById('exportCsv').addEventListener('click', function(){
+      const all = readOrders();
+      const rows = [['Order ID','User','Date','Total','Status','Items']].concat(all.map(o=>[
+        o.id, o.user, o.createdAt, o.total, o.status||'Pending', (Array.isArray(o.items)? o.items.map(i=>`${i.title} (x${i.qty})`).join('; '):'')
+      ]));
+      const blob = new Blob([toCSV(rows)], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='orders.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clearAll').addEventListener('click', function(){
+      if(confirm('Clear all orders?')){ localStorage.removeItem('orders'); build(); }
+    });
+
+    document.addEventListener('change', function(e){
+      const sel = e.target.closest('[data-status]');
+      if(sel){ applyStatus(sel.getAttribute('data-status'), sel.value); }
+    });
+
+    document.addEventListener('click', function(e){
+      const btnDel = e.target.closest('[data-del]');
+      if(btnDel){
+        const id = btnDel.getAttribute('data-del');
+        const all = readOrders().filter(o=>o.id!==id); saveOrders(all); build(); return;
+      }
+      const btnView = e.target.closest('[data-view]');
+      if(btnView){
+        const id = btnView.getAttribute('data-view');
+        const o = readOrders().find(x=>x.id===id); if(!o) return;
+        const items = Array.isArray(o.items)? o.items.map(i=>`<li>${escapeHtml(i.title)} (x${i.qty}) - ${fmtCurrency(i.price)}</li>`).join('') : '';
+        document.getElementById('orderDlgBody').innerHTML = `
+          <div><strong>Order:</strong> ${escapeHtml(o.id)}</div>
+          <div><strong>User:</strong> ${escapeHtml(o.user)}</div>
+          <div><strong>Date:</strong> ${new Date(o.createdAt).toLocaleString()}</div>
+          <div><strong>Status:</strong> ${escapeHtml(o.status||'Pending')}</div>
+          <div><strong>Total:</strong> ${fmtCurrency(o.total)}</div>
+          <div style="margin-top:10px"><strong>Items:</strong><ul style="margin:6px 0 0 16px">${items}</ul></div>
+          <div style="margin-top:12px" class="flex right"><button id="dlgClose" class="secondary">Close</button></div>
+        `;
+        const dlg = document.getElementById('orderDlg'); dlg.showModal();
+        document.getElementById('dlgClose').onclick = ()=> dlg.close();
+      }
+    });
+
+    // Init
+    build();
+  </script>
+</body>
+</html>

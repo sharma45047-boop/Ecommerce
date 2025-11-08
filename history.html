@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Order History - EasyShope</title>
+  <style>
+    *{box-sizing:border-box;font-family:Arial, sans-serif}
+    body{margin:0;background:#f6f7fb;color:#222}
+    .navbar{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;position:sticky;top:0;z-index:1000}
+    .navbar a{color:#fff;text-decoration:none;margin-left:16px}
+    .wrap{max-width:1100px;margin:24px auto;padding:0 16px}
+    h1{font-size:22px;margin:0}
+    .muted{color:#777;font-size:13px}
+    .card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px}
+    .st-Pending{background:#fff1c2}
+    .st-Processing{background:#c7e9ff}
+    .st-Shipped{background:#e5d5ff}
+    .st-Delivered{background:#d3f9d8}
+    .st-Cancelled{background:#ffd5d5}
+    .items{margin:8px 0 0 0;padding:0 0 0 16px}
+    .empty{padding:18px;text-align:center;color:#999;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0001}
+    /* Progress tracker styles (like sample image) */
+    .hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .hdr .title{font-weight:700}
+    .eta{color:#666;font-size:13px}
+    .tracker{position:relative;margin:14px 0 10px;padding:22px 0 0}
+    .track-line{height:6px;background:#e9e9ee;border-radius:6px;position:relative}
+    .track-fill{position:absolute;left:0;top:0;height:6px;background:#22c55e;border-radius:6px;width:0}
+    .steps{display:flex;justify-content:space-between;margin-top:14px;color:#444}
+    .step{text-align:center;flex:1}
+    .dot{width:18px;height:18px;border-radius:50%;border:3px solid #cfd3dc;background:#fff;margin:0 auto 8px}
+    .step.done .dot{background:#22c55e;border-color:#22c55e}
+    .truck-pin{position:absolute;top:-28px;left:0;transform:translateX(-50%);font-size:20px;line-height:1}
+    .labels{display:flex;justify-content:space-between;margin-top:8px;color:#666;font-size:12px}
+    .labels div{width:25%;text-align:center}
+    .hint{display:inline-flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:14px;font-size:12px;padding:6px 10px;margin-top:6px}
+    .hint .dot{width:8px;height:8px;border:none;background:#22c55e;margin:0}
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div><strong>EasyShope</strong></div>
+    <div>
+      <a href="index1.html">Home</a>
+      <a href="product2.html">Shop</a>
+      <a href="orders.html">Orders (Admin)</a>
+      <a href="admin.html">Admin</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="row" style="margin-bottom:10px">
+      <h1>Your Orders</h1>
+      <span id="userMeta" class="muted"></span>
+    </div>
+    <div id="ordersWrap"></div>
+  </div>
+
+  <script>
+    function readOrders(){ try{ return JSON.parse(localStorage.getItem('orders')||'[]'); }catch(e){ return []; } }
+    function getUser(){ try{ return localStorage.getItem('last_login_user')||''; }catch(e){ return ''; } }
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+    function fmtCurrency(n){ return '₹'+(Number(n)||0).toFixed(2); }
+
+    const wrap = document.getElementById('ordersWrap');
+
+    function addDays(dateStr, days){ const d=new Date(dateStr); d.setDate(d.getDate()+days); return d; }
+    function fmtDay(d){ return d.toLocaleDateString(undefined,{day:'2-digit', month:'short'}); }
+
+    function render(){
+      const user = getUser();
+      document.getElementById('userMeta').textContent = user? 'Signed in as '+user : 'Guest (please login to see your orders)';
+      const all = readOrders().reverse();
+      const mine = user? all.filter(o=>o.user===user) : [];
+      if(!user){ wrap.innerHTML = '<div class="empty">Please login to view your order history.</div>'; return; }
+      if(!mine.length){ wrap.innerHTML = '<div class="empty">No orders yet.</div>'; return; }
+      wrap.innerHTML = mine.map(o=>{
+        const items = Array.isArray(o.items)? o.items.map(i=>`<li>${escapeHtml(i.title)} (x${i.qty})</li>`).join('') : '';
+        const status = o.status||'Pending';
+        const steps = ['Ordered','Shipped','Out for Delivery','Delivery'];
+        const idx = (
+          status==='Delivered'?3:
+          status==='Out for Delivery'?2:
+          status==='Shipped'?1:
+          0);
+        const orderedDate = new Date(o.createdAt);
+        const shippedDate = addDays(o.createdAt, 1);
+        const outDate = addDays(o.createdAt, 7);
+        const delivDate = addDays(o.createdAt, 7);
+        const pct = (idx/3)*100;
+        const etaTxt = 'Delivery by ' + delivDate.toLocaleDateString(undefined,{weekday:'short', day:'2-digit', month:'short'});
+        const hint = (status==='Pending'||status==='Processing') ? 'Shipping Soon!' : (status);
+
+        return `<div class="card">
+          <div class="hdr"><div class="title">Order Placed</div> <div class="eta">${etaTxt}</div></div>
+          <div class="hint"><span class="dot"></span>${escapeHtml(hint)}</div>
+          <div class="tracker">
+            <div class="track-line"><div class="track-fill" style="width:${pct}%"></div><div class="truck-pin" style="left: calc(${pct}% + 0px)">⛟</div></div>
+            <div class="steps">
+              ${steps.map((s,i)=>`<div class="step ${i<=idx?'done':''}"><div class="dot"></div>${s}</div>`).join('')}
+            </div>
+            <div class="labels">
+              <div>${fmtDay(orderedDate)}</div>
+              <div>${idx>=1?fmtDay(shippedDate):''}</div>
+              <div>${idx>=2?fmtDay(outDate):''}</div>
+              <div>${fmtDay(delivDate)}</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div><strong>${escapeHtml(o.id)}</strong></div>
+            <div class="badge st-${escapeHtml(status.replace(/\s+/g,'-'))}">${escapeHtml(status)}</div>
+            <div class="muted">${new Date(o.createdAt).toLocaleString()}</div>
+            <div style="margin-left:auto"><strong>Total:</strong> ${fmtCurrency(o.total)}</div>
+          </div>
+          <ul class="items">${items}</ul>
+        </div>`
+      }).join('');
+    }
+
+    // Live updates: re-render when orders change
+    window.addEventListener('storage', function(e){ if(e.key==='orders'){ render(); } });
+    setInterval(render, 2000); // light polling so status updates from Orders page reflect
+
+    render();
+  </script>
+</body>
+</html>

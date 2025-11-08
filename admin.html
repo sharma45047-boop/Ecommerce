@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - EasyShope</title>
+  <style>
+    *{box-sizing:border-box;font-family:Arial, sans-serif}
+    body{margin:0;background:#f6f7fb;color:#222}
+    .navbar{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+    .navbar a{color:#fff;text-decoration:none;margin-left:16px}
+    .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+    h1{font-size:24px;margin:0}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:18px 0 26px}
+    .card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 10px #0001}
+    .card h3{margin:0 0 8px;color:#e82a82}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+    button{background:#e82a82;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+    button.secondary{background:#666}
+    input[type="text"], input[type="search"]{padding:8px 10px;border:1px solid #ddd;border-radius:8px;min-width:220px}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0001}
+    th,td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left}
+    th{background:#faf6f9;color:#444}
+    .empty{padding:18px;text-align:center;color:#999;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0001}
+    .muted{color:#777;font-size:13px}
+    @media(max-width:700px){ th,td{font-size:13px} }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <strong>EasyShope Admin</strong>
+    </div>
+    <div>
+      <a href="index1.html">Home</a>
+      <a href="product2.html">Products</a>
+      <a href="orders.html">Orders</a>
+      <a href="login.html">Login</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="cards">
+      <div class="card">
+        <h3>Current User</h3>
+        <div id="currentUser" class="muted">-</div>
+      </div>
+      <div class="card">
+        <h3>Total Orders</h3>
+        <div id="ordersCount" style="font-size:22px;font-weight:bold">0</div>
+        <div class="muted" id="ordersTotalValue">Total value: $0.00</div>
+      </div>
+      <div class="card">
+        <h3>Subscribers</h3>
+        <div id="subsCount" style="font-size:22px;font-weight:bold">0</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="refreshBtn">Refresh</button>
+      <button id="logoutBtn" class="secondary">Logout</button>
+      <button id="clearOrders" class="secondary">Clear Orders</button>
+      <button id="clearSubs" class="secondary">Clear Subscribers</button>
+    </div>
+
+    <h2 style="margin:12px 0 10px">Recent Orders</h2>
+    <div class="toolbar" style="margin-top:0">
+      <input id="ordersSearch" type="search" placeholder="Search orders by ID, user, item..." />
+      <button id="exportOrders">Export Orders (CSV)</button>
+    </div>
+    <div id="ordersTableWrap"></div>
+
+    <h2 style="margin:24px 0 10px">Newsletter Subscribers</h2>
+    <div class="toolbar" style="margin-top:0">
+      <input id="subsSearch" type="search" placeholder="Search subscribers by email..." />
+      <button id="exportSubs">Export Subscribers (CSV)</button>
+    </div>
+    <div id="subsTableWrap"></div>
+  </div>
+
+  <script>
+    function fmtCurrency(n){ return '$'+(Number(n)||0).toFixed(2); }
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+    function toCSV(rows){
+      return rows.map(r=>r.map(v=>(''+v).includes(',')||(''+v).includes('"')? '"'+(''+v).replace(/"/g,'""')+'"' : v).join(',')).join('\n');
+    }
+
+    function loadData(){
+      const user = localStorage.getItem('last_login_user') || 'guest';
+      document.getElementById('currentUser').textContent = user;
+
+      const ordersAll = JSON.parse(localStorage.getItem('orders')||'[]').reverse();
+      const subsAll = JSON.parse(localStorage.getItem('subscribers')||'[]').reverse();
+
+      const oQ = (document.getElementById('ordersSearch')?.value||'').toLowerCase();
+      const sQ = (document.getElementById('subsSearch')?.value||'').toLowerCase();
+
+      const orders = ordersAll.filter(o=>{
+        if(!oQ) return true;
+        const items = Array.isArray(o.items)? o.items.map(i=>i.title).join(' ') : '';
+        return (''+(o.id||'')).toLowerCase().includes(oQ)
+          || (''+(o.user||'')).toLowerCase().includes(oQ)
+          || items.toLowerCase().includes(oQ);
+      });
+      const subs = subsAll.filter(s=>{
+        if(!sQ) return true;
+        return (''+(s.email||'')).toLowerCase().includes(sQ);
+      });
+
+      document.getElementById('ordersCount').textContent = orders.length;
+      const totalVal = orders.reduce((t,o)=>t + (Number(o.total)||0), 0);
+      document.getElementById('ordersTotalValue').textContent = 'Total value: ' + fmtCurrency(totalVal);
+      document.getElementById('subsCount').textContent = subs.length;
+
+      // Orders table
+      const oWrap = document.getElementById('ordersTableWrap');
+      if(!orders.length){
+        oWrap.innerHTML = '<div class="empty">No orders yet.</div>';
+      } else {
+        let rows = orders.map(o=>{
+          const items = Array.isArray(o.items) ? o.items.map(i=>`${escapeHtml(i.title)} (x${i.qty})`).join(', ') : '';
+          return `<tr>
+            <td>${escapeHtml(o.id)}</td>
+            <td>${escapeHtml(o.user)}</td>
+            <td>${new Date(o.createdAt).toLocaleString()}</td>
+            <td>${fmtCurrency(o.total)}</td>
+            <td>${escapeHtml(items)}</td>
+            <td><button class="secondary" data-del-order="${escapeHtml(o.id)}">Delete</button></td>
+          </tr>`
+        }).join('');
+        oWrap.innerHTML = `<table>
+          <thead><tr><th>Order ID</th><th>User</th><th>Date</th><th>Total</th><th>Items</th><th>Actions</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      }
+
+      // Subscribers table
+      const sWrap = document.getElementById('subsTableWrap');
+      if(!subs.length){
+        sWrap.innerHTML = '<div class="empty">No subscribers yet.</div>';
+      } else {
+        let rows = subs.map((s,idx)=>{
+          return `<tr>
+            <td>${idx+1}</td>
+            <td>${escapeHtml(s.email)}</td>
+            <td>${s.createdAt ? new Date(s.createdAt).toLocaleString() : '-'}</td>
+            <td><button class="secondary" data-del-sub="${escapeHtml(s.email)}|${escapeHtml(s.createdAt||'')}">Delete</button></td>
+          </tr>`
+        }).join('');
+        sWrap.innerHTML = `<table>
+          <thead><tr><th>#</th><th>Email</th><th>Subscribed At</th><th>Actions</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadData);
+    document.getElementById('logoutBtn').addEventListener('click', function(){ localStorage.removeItem('last_login_user'); alert('Logged out'); window.location.href = 'login.html'; });
+    document.getElementById('clearOrders').addEventListener('click', function(){
+      if(confirm('Clear all orders?')){ localStorage.removeItem('orders'); loadData(); }
+    });
+    document.getElementById('clearSubs').addEventListener('click', function(){
+      if(confirm('Clear all subscribers?')){ localStorage.removeItem('subscribers'); loadData(); }
+    });
+    document.getElementById('ordersSearch').addEventListener('input', loadData);
+    document.getElementById('subsSearch').addEventListener('input', loadData);
+    document.getElementById('exportOrders').addEventListener('click', function(){
+      const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+      const rows = [['Order ID','User','Date','Total','Items']].concat(orders.map(o=>[
+        o.id,
+        o.user,
+        o.createdAt,
+        o.total,
+        (Array.isArray(o.items)? o.items.map(i=>`${i.title} (x${i.qty})`).join('; ') : '')
+      ]));
+      const blob = new Blob([toCSV(rows)], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'orders.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('exportSubs').addEventListener('click', function(){
+      const subs = JSON.parse(localStorage.getItem('subscribers')||'[]');
+      const rows = [['Email','Subscribed At']].concat(subs.map(s=>[s.email, s.createdAt||'']));
+      const blob = new Blob([toCSV(rows)], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'subscribers.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // Delegate delete buttons
+    document.addEventListener('click', function(e){
+      const oBtn = e.target.closest('[data-del-order]');
+      if(oBtn){
+        const id = oBtn.getAttribute('data-del-order');
+        const all = JSON.parse(localStorage.getItem('orders')||'[]');
+        const next = all.filter(o=>o.id!==id);
+        localStorage.setItem('orders', JSON.stringify(next));
+        loadData();
+        return;
+      }
+      const sBtn = e.target.closest('[data-del-sub]');
+      if(sBtn){
+        const [email, createdAt] = sBtn.getAttribute('data-del-sub').split('|');
+        const all = JSON.parse(localStorage.getItem('subscribers')||'[]');
+        const next = all.filter(s=>!(s.email===email && (s.createdAt||'')===(createdAt||'')));
+        localStorage.setItem('subscribers', JSON.stringify(next));
+        loadData();
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
